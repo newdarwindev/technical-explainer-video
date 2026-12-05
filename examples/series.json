@@ -1,0 +1,42 @@
+{
+  "source_expected": "system_design_bottleneck_first.pdf",
+  "status": "user_reference_not_bundled",
+  "chapters": [
+    {
+      "id": "youtube",
+      "oracle": "upload bytes and transcoding dominate average request rate"
+    },
+    {
+      "id": "twitter",
+      "oracle": "hybrid fan-out prevents celebrity write amplification"
+    },
+    {
+      "id": "uber",
+      "oracle": "geospatial lookup plus atomic exclusive assignment"
+    },
+    {
+      "id": "whatsapp",
+      "oracle": "durable delivery with ACKs and deduplication"
+    },
+    {
+      "id": "ticketmaster",
+      "oracle": "no-oversell invariant and expiring holds"
+    },
+    {
+      "id": "tinyurl",
+      "oracle": "hit/miss path and hot-read amplification"
+    },
+    {
+      "id": "rate-limiter",
+      "oracle": "regional coordination versus latency and bounded drift"
+    },
+    {
+      "id": "google-docs",
+      "oracle": "convergence after reordering and replay"
+    },
+    {
+      "id": "llm-inference",
+      "oracle": "prefill/decode and KV-memory versus throughput"
+    }
+  ]
+}

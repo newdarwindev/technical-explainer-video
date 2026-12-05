@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "tier": "draft",
+  "capabilities": {
+    "local_fixture": {
+      "status": "verified_on_authoring_machine",
+      "evidence": "python3 -m unittest discover -s tests -v; cold/warm fixture"
+    },
+    "ffmpeg": {
+      "status": "binary_discovered_only",
+      "evidence": "Mac authoring host: ffmpeg and ffprobe on PATH; no media render exercised"
+    },
+    "comfyui_mcp": {
+      "status": "unverified",
+      "required": [
+        "list/discover contract",
+        "accepted asset types",
+        "workflow revision and inputs",
+        "submit and reconcile IDs",
+        "retrieve and verify"
+      ]
+    },
+    "tts": {
+      "status": "unverified",
+      "required": [
+        "language",
+        "stable voice revision",
+        "duration probe",
+        "timestamps or supported aligner"
+      ]
+    },
+    "gpu": {
+      "status": "unverified",
+      "required": [
+        "named host",
+        "device/VRAM",
+        "memory and disk reserve",
+        "capacity policy"
+      ]
+    },
+    "runspindle": {
+      "status": "unverified",
+      "required": [
+        "exact registry and manifest contract",
+        "supported artifact transfer",
+        "bounded worker admission"
+      ]
+    }
+  }
+}

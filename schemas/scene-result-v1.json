@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "scene_id",
+    "spec_hash",
+    "tier",
+    "sample_rate",
+    "sample_count",
+    "offset_samples",
+    "alignment",
+    "subtitle_refs",
+    "artifact_hashes",
+    "validation"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "scene_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_:-]*$"
+    },
+    "spec_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "tier": {
+      "enum": [
+        "fixture",
+        "isolated-live"
+      ]
+    },
+    "sample_rate": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sample_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "offset_samples": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "alignment": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cue_id",
+          "start_sample",
+          "end_sample",
+          "method"
+        ],
+        "properties": {
+          "cue_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_:-]*$"
+          },
+          "start_sample": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_sample": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "method": {
+            "enum": [
+              "fixture",
+              "provider",
+              "forced-align"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "subtitle_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "artifact_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "minProperties": 1
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "defects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "passed",
+        "defects"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

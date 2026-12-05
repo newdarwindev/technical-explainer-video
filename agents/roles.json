@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "roles": [
+    {
+      "id": "A01",
+      "responsibility": "Content analyst",
+      "input": [
+        "source",
+        "invocation"
+      ],
+      "output": [
+        "content_manifest.json"
+      ]
+    },
+    {
+      "id": "A02",
+      "responsibility": "Storyboard director",
+      "input": [
+        "content_manifest.json"
+      ],
+      "output": [
+        "storyboard.json",
+        "storyboard.md"
+      ]
+    },
+    {
+      "id": "A03",
+      "responsibility": "SVG specialists, per scene or coherent scene group",
+      "input": [
+        "storyboard.json",
+        "content_manifest.json"
+      ],
+      "output": [
+        "svg/<scene>/state_<n>.svg"
+      ]
+    },
+    {
+      "id": "A04",
+      "responsibility": "Animation director",
+      "input": [
+        "storyboard.json",
+        "A03 SVG states"
+      ],
+      "output": [
+        "animation_plan.json"
+      ]
+    },
+    {
+      "id": "A05",
+      "responsibility": "Narration writer",
+      "input": [
+        "storyboard.json",
+        "content_manifest.json"
+      ],
+      "output": [
+        "narration.json",
+        "narration.md"
+      ]
+    },
+    {
+      "id": "A06",
+      "responsibility": "Voice and alignment",
+      "input": [
+        "narration.json",
+        "verified TTS capability"
+      ],
+      "output": [
+        "audio/<scene>_<cue>.wav",
+        "audio_manifest.json",
+        "pronunciation_dictionary.json"
+      ]
+    },
+    {
+      "id": "A07",
+      "responsibility": "ComfyUI MCP adapter",
+      "input": [
+        "SVG or rasterized frames",
+        "verified workflow",
+        "seed"
+      ],
+      "output": [
+        "clips/<scene>.mp4",
+        "job_receipt.json"
+      ]
+    },
+    {
+      "id": "A08",
+      "responsibility": "Timeline compiler",
+      "input": [
+        "animation_plan.json",
+        "audio_manifest.json",
+        "assets"
+      ],
+      "output": [
+        "timeline.json",
+        "captions.vtt"
+      ]
+    },
+    {
+      "id": "A09",
+      "responsibility": "Composer",
+      "input": [
+        "timeline.json",
+        "captions.vtt",
+        "vector overlays",
+        "optional generated clips"
+      ],
+      "output": [
+        "chapters/*.mp4",
+        "final/video.mp4",
+        "media_probe.json"
+      ]
+    },
+    {
+      "id": "A10",
+      "responsibility": "Independent QA",
+      "input": [
+        "immutable cited inputs",
+        "media_probe.json",
+        "run manifest",
+        "final media"
+      ],
+      "output": [
+        "qa/defects.json",
+        "qa/acceptance.json"
+      ]
+    }
+  ]
+}

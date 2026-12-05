@@ -1,0 +1,42 @@
+{
+  "id": "youtube",
+  "source_kind": "authored-fixture",
+  "scenes": [
+    {
+      "id": "workload",
+      "objective": "Compute the average upload request rate",
+      "label": "1,000,000 ÷ 86,400 = 11.6 uploads/s",
+      "narration": "One million uploads per day sounds like a large number. Divide by the seconds in one day. That is approximately twelve uploads per second."
+    },
+    {
+      "id": "naive-proxy",
+      "objective": "Show the cost of proxying every video byte",
+      "label": "Client → API server → Object storage",
+      "narration": "The request rate is not the main constraint. Proxying each byte through the API makes its network capacity a bottleneck."
+    },
+    {
+      "id": "direct-upload",
+      "objective": "Separate metadata from video transfer",
+      "label": "API signs URL · Client uploads directly",
+      "narration": "The API generates a pre-signed upload URL. The client transfers the video directly to object storage."
+    },
+    {
+      "id": "transcode",
+      "objective": "Fan work out safely with idempotent jobs",
+      "label": "Storage → Queue → Transcode → Renditions → CDN",
+      "narration": "An upload event enters the queue. Workers produce multiple renditions. Retries must not publish a rendition twice."
+    },
+    {
+      "id": "abr",
+      "objective": "Connect bandwidth to adaptive playback",
+      "label": "Low bitrate → Higher bitrate",
+      "narration": "The player can start with a low-bitrate segment and request higher-quality segments when capacity increases."
+    },
+    {
+      "id": "synthesis",
+      "objective": "Summarize the separation of planes",
+      "label": "Control plane ≠ Data plane",
+      "narration": "Scale the components that transfer and process video independently of the metadata API. The calculated upload rate is an average, not a peak."
+    }
+  ]
+}

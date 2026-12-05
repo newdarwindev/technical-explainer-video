@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "output",
+    "audience",
+    "language",
+    "narrator",
+    "theme",
+    "width",
+    "height",
+    "frame_rate",
+    "target_seconds",
+    "mode",
+    "seed",
+    "gpu_budget_mb",
+    "max_concurrency",
+    "max_retries",
+    "resume"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "source_document": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "narrator": {
+      "type": "string",
+      "minLength": 1
+    },
+    "theme": {
+      "type": "string",
+      "minLength": 1
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 16
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 16
+    },
+    "frame_rate": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*(/[1-9][0-9]*)?$"
+    },
+    "target_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "mode": {
+      "enum": [
+        "deterministic",
+        "generative",
+        "hybrid"
+      ]
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "gpu_budget_mb": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_concurrency": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_retries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "resume": {
+      "enum": [
+        "new",
+        "resume",
+        "regenerate-scene"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "source_document"
+      ]
+    },
+    {
+      "required": [
+        "source_prompt"
+      ]
+    }
+  ]
+}

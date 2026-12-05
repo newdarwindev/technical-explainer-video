@@ -1,0 +1,12 @@
+{
+  "id": "rotation",
+  "source_kind": "authored-fixture",
+  "scenes": [
+    {
+      "id": "keys",
+      "objective": "Explain key version rotation",
+      "label": "Create → Switch → Retire",
+      "narration": "Introduce a new key version, switch writers, and retire the old key only after readers no longer need it."
+    }
+  ]
+}
