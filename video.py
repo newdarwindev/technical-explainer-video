@@ -122,29 +122,27 @@ def transient(source, output, cache_root):
         raise ValueError("cache and run output must be separate")
     output.parent.mkdir(parents=True, exist_ok=True)
     lock_path = output.with_name("." + output.name + ".publish.lock")
-    temporary = None
-    owns_lock = False
-    try:
-        with lock_path.open("x"):
-            owns_lock = True
-            try:
-                if output.exists():
-                    raise FileExistsError("refusing to replace existing run")
-                temporary = Path(tempfile.mkdtemp(prefix=".work-", dir=output.parent))
-                subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), "_worker",
-                                str(Path(source).resolve()), str(temporary), str(cache_root)],
-                               check=True, timeout=30,
-                               env={"PATH": os.defpath, "PYTHONUTF8": "1"})
-                if output.exists():
-                    raise FileExistsError("run directory appeared while building")
-                temporary.rename(output)
-            finally:
-                if temporary is not None and temporary.exists():
-                    shutil.rmtree(temporary)
-    finally:
-        # An existing lock belongs to another publisher, never delete it.
-        if owns_lock:
-            lock_path.unlink(missing_ok=True)
+    # Never unlink this inode: another publisher may already have opened it.
+    # A leftover file is harmless; the kernel releases the lease on process death.
+    with lock_path.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise FileExistsError("another publisher is building this run") from exc
+        if output.exists():
+            raise FileExistsError("refusing to replace existing run")
+        temporary = Path(tempfile.mkdtemp(prefix=".work-", dir=output.parent))
+        try:
+            subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), "_worker",
+                            str(Path(source).resolve()), str(temporary), str(cache_root)],
+                           check=True, timeout=30, pass_fds=(lock.fileno(),),
+                           env={"PATH": os.defpath, "PYTHONUTF8": "1"})
+            if output.exists():
+                raise FileExistsError("run directory appeared while building")
+            temporary.rename(output)
+        finally:
+            if temporary.exists():
+                shutil.rmtree(temporary)
 
 
 def main(argv=None):

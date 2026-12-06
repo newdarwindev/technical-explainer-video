@@ -1,7 +1,14 @@
 import concurrent.futures
+import fcntl
 import json
+import os
 from pathlib import Path
+import selectors
+import signal
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -71,12 +78,95 @@ class Scaffold(unittest.TestCase):
         self.run_fixture("existing")
         with self.assertRaises(FileExistsError):
             self.run_fixture("existing")
-        self.assertFalse((self.base / ".existing.publish.lock").exists())
-        other_lock = self.base / ".busy.publish.lock"
-        other_lock.touch()
-        with self.assertRaises(FileExistsError):
-            self.run_fixture("busy")
-        self.assertTrue(other_lock.exists())
+        self.assertTrue((self.base / ".existing.publish.lock").exists())
+        path = self.base / ".busy.publish.lock"
+        with path.open("a") as other:
+            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with self.assertRaisesRegex(FileExistsError, "another publisher"):
+                self.run_fixture("busy")
+            self.assertEqual(path.stat().st_ino, os.fstat(other.fileno()).st_ino)
+        self.run_fixture("busy")
+
+    def test_abrupt_publisher_death_releases_lease(self):
+        out = self.base / "crash"
+        script = """
+import sys, time
+from unittest.mock import patch
+from video import transient
+
+def interrupted(*args, **kwargs):
+    print("lease-held", flush=True)
+    time.sleep(60)
+
+with patch("video.subprocess.run", side_effect=interrupted):
+    transient(*sys.argv[1:])
+"""
+        child = subprocess.Popen([sys.executable, "-B", "-c", script,
+                                  str(self.source), str(out), str(self.cache)],
+                                 cwd=ROOT, stdout=subprocess.PIPE, text=True)
+        try:
+            with selectors.DefaultSelector() as events:
+                events.register(child.stdout, selectors.EVENT_READ)
+                self.assertTrue(events.select(5), "publisher did not acquire lease")
+                self.assertEqual(child.stdout.readline().strip(), "lease-held")
+            path = self.base / ".crash.publish.lock"
+            inode = path.stat().st_ino
+            with self.assertRaisesRegex(FileExistsError, "another publisher"):
+                self.run_fixture("crash")
+        finally:
+            child.kill()
+            child.wait(timeout=5)
+            child.stdout.close()
+        self.assertFalse(out.exists())
+        self.run_fixture("crash")
+        self.assertEqual(path.stat().st_ino, inode)
+
+    def test_orphaned_worker_retains_lease_until_exit(self):
+        out = self.base / "orphan"
+        script = """
+import subprocess, sys
+from unittest.mock import patch
+from video import transient
+
+def delayed_worker(*args, **kwargs):
+    with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                          pass_fds=kwargs.get("pass_fds", ())) as worker:
+        print("worker-started", flush=True)
+        worker.wait()
+
+with patch("video.subprocess.run", side_effect=delayed_worker):
+    transient(*sys.argv[1:])
+"""
+        owner = subprocess.Popen([sys.executable, "-B", "-c", script,
+                                  str(self.source), str(out), str(self.cache)],
+                                 cwd=ROOT, stdout=subprocess.PIPE, text=True,
+                                 start_new_session=True)
+        try:
+            with selectors.DefaultSelector() as events:
+                events.register(owner.stdout, selectors.EVENT_READ)
+                self.assertTrue(events.select(5), "fixture worker did not start")
+                self.assertEqual(owner.stdout.readline().strip(), "worker-started")
+            owner.kill()
+            owner.wait(timeout=5)
+            with self.assertRaisesRegex(FileExistsError, "another publisher"):
+                self.run_fixture("orphan")
+        finally:
+            try:
+                os.killpg(owner.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            owner.wait(timeout=5)
+            owner.stdout.close()
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                self.run_fixture("orphan")
+            except FileExistsError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.01)
+            else:
+                break
 
     def test_clean_on_failure(self):
         with patch("video.subprocess.run", side_effect=TimeoutError("synthetic")):
@@ -84,7 +174,8 @@ class Scaffold(unittest.TestCase):
                 self.run_fixture("failed")
         self.assertFalse((self.base / "failed").exists())
         self.assertEqual(list(self.base.glob(".work-*")), [])
-        self.assertFalse((self.base / ".failed.publish.lock").exists())
+        self.assertTrue((self.base / ".failed.publish.lock").exists())
+        self.run_fixture("failed")
 
     def test_unrelated(self):
         _, r = self.run_fixture("rotation", ROOT / "examples/unrelated.json")

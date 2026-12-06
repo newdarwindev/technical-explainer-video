@@ -78,3 +78,14 @@ BDD essentials:
 - Given a timeout or invalid SVG, when the worker terminates, then the harness cleans up only its owned resources, leaves the verified cache intact and declares any uncertainty.
 
 Publish narrow commits to a working branch of the selected repo only after the owner requests implementation there. Keep `runs/<id>/{manifest.json,content,storyboard,svg,animation,narration,audio,comfyui,frames,timeline,subtitles,chapters,final,qa,logs}` out of Git. Return exact code branch/source, all test commands and results, accepted artifact hashes/paths, and what was not run. Do not substitute fixture evidence for registration, live generation, actual narration, or final media.
+
+
+### Offline fixture lease recovery
+
+The publisher and its transient worker share a nonblocking OS-level lock on a
+stable local-filesystem inode. Do not delete lock files between runs. A live
+worker keeps the lease if its publisher dies; once both exit, the same output
+can be retried without clearing the lock file. An already published run is never
+replaced. An abrupt process death may leave an unpublished private staging
+directory, which is not reused or automatically removed. This is fixture-only
+recovery; it is not a live GPU-job cancellation or reconciliation test.
