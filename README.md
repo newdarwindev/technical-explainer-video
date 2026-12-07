@@ -30,3 +30,12 @@ python3 video.py fixture --input examples/unrelated.json --output runs/unrelated
 Use a new output directory for each fixture run. Compare manifests: first run all misses; second all hits. The child process builds into a temporary workspace and atomically publishes a complete run folder; cache outlives both processes. This is not an OS sandbox or a GPU deployment. Keep cache and output private; never commit media, credentials, logs, source PDFs or private inputs.
 
 The actual deployment target, ComfyUI MCP schema, workflows, available GPU, TTS and registration route are not yet verified. The user-named PDF is not bundled or cited as read; fixtures are authored examples, not excerpts. No provider job has been created.
+
+# Candidate fleet qualification
+
+The manual `candidate-fleet-qualification` workflow exercises this repository's
+implemented tests on the isolated Strix repository queue. It uses the ordinary
+Strix labels and therefore permits repository-wide assignment while active.
+The existing `fleet-qualification` workflow keeps its run-specific direct label.
+A passing candidate job is workload evidence only; image acceptance and runner
+rollout require the platform's separate qualification gates.
